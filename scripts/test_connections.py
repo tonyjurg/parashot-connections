@@ -1,0 +1,98 @@
+"""Audit the published matrices against the downloadable Hebrew readings."""
+import json
+import math
+import unittest
+from collections import Counter
+from itertools import combinations
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1] / "docs"
+
+
+def load(name):
+    return json.loads((OUT / f"{name}.json").read_text(encoding="utf-8"))
+
+
+class TestConnections(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load("matrix")
+        cls.books = {int(i): verses for b in cls.data["books"] for i, verses in load(b).items()}
+        cls.counts = [Counter(w[0] for _, words in cls.books[i] for w in words) for i in range(54)]
+        cls.scores = cls.data["scores"]
+
+    def test_coverage(self):
+        self.assertEqual(len(self.data["parts"]), 54)
+        self.assertEqual(sum(map(len, self.books.values())), 5853)
+        self.assertEqual(sum(c.total() for c in self.counts), 112927)
+        self.assertEqual(len(self.data["lexicon"]), 3514)
+        counts = sum(self.counts, Counter())
+        self.assertEqual([counts[i] for i in range(len(counts))],
+                         [entry[3] for entry in self.data["lexicon"]])
+        refs = set()
+        for i, part in enumerate(self.data["parts"]):
+            self.assertEqual(self.books[i][0][0], part["start"])
+            self.assertEqual(self.books[i][-1][0], part["end"])
+            for ref, words in self.books[i]:
+                refs.add((part["book"], ref))
+                self.assertTrue(words)
+        self.assertEqual(len(refs), 5853)
+        self.assertEqual(self.books[16][-1][0], "20:26")
+        self.assertEqual(self.books[45][0][0], "7:12")
+        self.assertEqual(self.books[45][-1][0], "11:25")
+        self.assertEqual(self.books[53][-1][0], "34:12")
+        text = "".join(surface + tail for _, surface, tail in self.books[0][0][1])
+        self.assertEqual(text.strip(), "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃")
+
+    def test_matrices(self):
+        for matrix in self.scores.values():
+            self.assertEqual(len(matrix), 54)
+            for i, row in enumerate(matrix):
+                self.assertEqual(len(row), 54)
+                self.assertIsNone(row[i])
+                for j, value in enumerate(row):
+                    self.assertEqual(value, matrix[j][i])
+        df = Counter(i for counts in self.counts for i in counts)
+        vectors = []
+        for counts in self.counts:
+            v = {i: (1 + math.log(c)) * (1 + math.log(55 / (df[i] + 1)))
+                 for i, c in counts.items()}
+            vectors.append((v, math.hypot(*v.values())))
+        for a, b in combinations(range(54), 2):
+            left, right = set(self.counts[a]), set(self.counts[b])
+            common = left & right
+            self.assertAlmostEqual(self.scores["jaccard"][a][b], len(common) / len(left | right))
+            self.assertEqual(self.scores["rare"][a][b],
+                             sum(self.data["lexicon"][i][3] <= 10 for i in common))
+            (x, nx), (y, ny) = vectors[a], vectors[b]
+            self.assertAlmostEqual(self.scores["cosine"][a][b],
+                                   sum(x[i]*y[i] for i in common) / (nx*ny))
+
+    def test_sequences(self):
+        for n in range(3, 7):
+            sets = []
+            for i in range(54):
+                grams = set()
+                for _, words in self.books[i]:
+                    ids = [w[0] for w in words]
+                    grams.update(zip(*(ids[k:] for k in range(n))))
+                sets.append(grams)
+            for a, b in combinations(range(54), 2):
+                self.assertEqual(len(sets[a] & sets[b]), self.scores[f"seq{n}"][a][b])
+
+    def test_crossrefs(self):
+        total = 0
+        for a, b in combinations(range(54), 2):
+            pairs = self.data["links"].get(f"{a}-{b}", [])
+            self.assertEqual(len(pairs), self.scores["crossref"][a][b])
+            self.assertEqual(len({(v, w) for v, w, _ in pairs}), len(pairs))
+            for v, w, score in pairs:
+                self.assertTrue(0 <= v < len(self.books[a]))
+                self.assertTrue(0 <= w < len(self.books[b]))
+                self.assertTrue(0 < score <= 100)
+            total += len(pairs)
+        self.assertEqual(total, 4368)
+
+
+if __name__ == "__main__":
+    unittest.main()

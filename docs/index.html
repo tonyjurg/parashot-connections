@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connections with other parashot · Parashot</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='4' fill='%23123d38'/%3E%3Cpath d='M2 2h6v6H2zM10 10h6v6h-6zM18 18h6v6h-6z' fill='%23e1ae6d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="explore.js"></script>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="https://tonyjurg.github.io/Parashot/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <path d="M1 1h7v7H1zM10 10h7v7h-7zM19 19h7v7h-7z" fill="#e1ae6d"/>
+      <path d="M10 1h7v7h-7zM19 1h7v7h-7zM1 10h7v7H1zM19 10h7v7h-7zM1 19h7v7H1zM10 19h7v7h-7z" fill="#98cbbd"/>
+    </svg>Parashot</a>
+    <a href="https://tonyjurg.github.io/Parashot/parashot.html">Weekly readings</a>
+    <a href="#methods">Methods &amp; sources</a>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Connections with other parashot</h1>
+    <p>Explore 1,431 pairs of Torah portions. Select a square to read the Hebrew evidence.</p></div>
+    <button id="export" disabled>↓ &nbsp; Matrix CSV</button>
+  </div>
+  <noscript>Enable JavaScript to explore the matrix.</noscript>
+  <p id="status" role="status">Loading the similarity matrix…</p>
+  <div id="app" hidden>
+    <div class="toolbar">
+      <label>First parasha<select id="a"></select></label>
+      <button id="swap" aria-label="Swap readings" title="Swap readings">⇄</button>
+      <label>Compare with<select id="b"></select></label>
+      <label>Comparison method<select id="method">
+        <option value="rare">Shared rare lemmas</option>
+        <option value="seq">Shared lemma sequences</option>
+        <option value="jaccard">Jaccard similarity</option>
+        <option value="cosine">TF-IDF cosine</option>
+        <option value="crossref">BHSA crossref</option>
+      </select></label>
+      <label id="lengthControl" hidden>Length<select id="length">
+        <option>3</option><option selected>4</option><option>5</option><option>6</option>
+      </select></label>
+    </div>
+    <div class="desk">
+      <section class="panel map">
+        <div class="line"><h2>Torah heatmap</h2><span class="tag">54 × 54</span></div>
+        <div id="plot">
+          <canvas id="grid" role="img" aria-label="Similarity by Torah portion in reading order. Use the two menus above to select any pair."></canvas>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="scale"><span id="min"></span><span class="gradient"></span><span id="max"></span></div>
+        <p id="legend"></p>
+        <div class="line"><h3 id="top"></h3><button class="link" id="more">Show all</button></div>
+        <ol id="ranking"></ol>
+      </section>
+      <section class="panel compare" aria-labelledby="pair">
+        <div class="line"><h2 id="pair"></h2><button class="link" id="copy">Copy link</button></div>
+        <div id="metrics"></div>
+        <p id="description"></p>
+        <div id="evidence" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+  <details id="methods">
+    <summary>Methods &amp; sources</summary>
+    <p>Each of the 54 readings is one document. We use BHSA 2021 word slots, including prefixes, particles, proper names and unexpressed articles. A lemma is the full <code>lex</code> identifier, preserving homonym distinctions. The Hebrew label and English gloss come from <code>lex_utf8</code> and <code>gloss</code>. Verse text combines <code>g_word_utf8</code> with <code>trailer_utf8</code>. An outlined dot marks a selected slot with no visible letters.</p>
+    <p>The <a href="https://tonyjurg.github.io/Parashot/parashot.html">weekly ranges</a> follow BHSA numbering here. Yitro includes all of Exodus 20, which ends at 20:26 in this edition. Eikev spans Deuteronomy 7:12–11:25.</p>
+    <ul>
+      <li><b>Rare lemmas</b> count distinct shared identifiers with at most ten occurrences across the Torah.</li>
+      <li><b>Sequences</b> count distinct shared strings of 3–6 consecutive lemma identifiers within one verse. Overlapping windows count, repeated instances of the same string count once.</li>
+      <li><b>Jaccard</b> divides the number of shared lemma types by the number in either reading. Each shared type counts equally.</li>
+      <li><b>TF-IDF cosine</b> uses (1 + ln count) × (1 + ln(55 / (1 + document frequency))) for present lemmas and zero otherwise. The score is the dot product of the two unit vectors. Contributions in the list sum to the score before rounding.</li>
+      <li><b>BHSA crossref</b> counts distinct linked verse pairs between readings from ETCBC Parallels. Reciprocal links count once. The displayed edge value is the original algorithmic similarity score. An empty cell means no recorded link for that pair.</li>
+    </ul>
+    <p>Raw counts depend on reading length. Darker squares indicate larger values within the selected method. The diagonal is omitted. Lexical examples show occurrences of the selected feature in each reading. Only the crossref view pairs specific verses from the source. Similarity alone cannot establish literary dependence.</p>
+    <p>Data adapted from <a href="https://github.com/ETCBC/bhsa/tree/f69b43c53344ab42d3f62f1cb4088632da896d4d/tf/2021">BHSA 2021</a>, Eep Talstra Centre for Bible and Computer, Vrije Universiteit Amsterdam, <a href="https://doi.org/10.17026/dans-z6y-skyh">doi:10.17026/dans-z6y-skyh</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>). Cross-references by Dirk Roorda and Martijn Naaijer, <a href="https://github.com/ETCBC/parallels/tree/d0b3b42ab79b35d1ef349bda9dc1e62b2a56486e/tf/2021">ETCBC Parallels</a> (<a href="LICENSE-parallels.txt">license</a>). <a href="https://github.com/tonyjurg/Parashot-Connections/blob/main/scripts/build_connections.py">Rebuild the matrix</a>.</p>
+  </details>
+</main>
+<footer class="wrap">Parashot &nbsp; / &nbsp; BHSA 2021 &nbsp; · &nbsp; ETCBC, VU Amsterdam &nbsp; · &nbsp; CC BY-NC 4.0</footer>
+</body>
+</html>
