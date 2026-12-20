@@ -1,3 +1,5 @@
+[![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip) 
+
 # Parashot Connections
 
 Explore all 1,431 pairs of weekly Torah portions in a 54 × 54 heatmap. Compare rare lemmas, sequences of three to six lemmas, Jaccard similarity, TF-IDF cosine similarity and ETCBC cross-references. Choose a match to read the Hebrew verses and export the selected matrix as CSV.
