@@ -2,15 +2,49 @@
 import json
 import math
 import unittest
+from tempfile import TemporaryDirectory
 from collections import Counter
 from itertools import combinations
 from pathlib import Path
+
+if __package__:
+    from . import build_connections as builder
+else:
+    import build_connections as builder
 
 OUT = Path(__file__).resolve().parents[1] / "docs"
 
 
 def load(name):
     return json.loads((OUT / f"{name}.json").read_text(encoding="utf-8"))
+
+
+class TestBoundaries(unittest.TestCase):
+    def test_feature_changes_own_the_boundary(self):
+        # The same verse changes owner when the feature changes on that node.
+        self.assertEqual(list(builder.assignments(["1", "1", "2"], ["1", "2", ""])),
+                         [(0, 0), (0, 1), (1, 0)])
+        self.assertEqual(list(builder.assignments(["1", "2", "2"], ["1", "", ""])),
+                         [(0, 0), (1, 0), (1, 1)])
+
+    def test_bad_assignments(self):
+        for numbers in (["2"], ["1", ""], ["1", "3"], ["1", "2", "1"], ["1", "55"]):
+            with self.subTest(numbers=numbers), self.assertRaisesRegex(ValueError, "parashanum"):
+                list(builder.assignments(numbers, [""] * len(numbers)))
+        with self.assertRaisesRegex(ValueError, "parashaverse"):
+            list(builder.assignments(["1", "2"], ["1", "2"]))
+        with self.assertRaises(ValueError):
+            list(builder.assignments(["1", "2"], ["1"]))
+
+    def test_no_fallback_to_manual_ranges(self):
+        self.assertTrue(all(set(p) == {"name", "path"} for p in builder.portion_labels()))
+        with TemporaryDirectory() as tmp:
+            for feature in builder.ADDON_HASHES:
+                with self.assertRaisesRegex(ValueError, "BHSaddons"):
+                    builder.addon_values(Path(tmp), feature)
+                (Path(tmp) / f"{feature}.tf").write_bytes(b"unexpected data")
+                with self.assertRaisesRegex(ValueError, "BHSaddons"):
+                    builder.addon_values(Path(tmp), feature)
 
 
 class TestConnections(unittest.TestCase):
@@ -22,6 +56,7 @@ class TestConnections(unittest.TestCase):
         cls.scores = cls.data["scores"]
 
     def test_coverage(self):
+        self.assertEqual(self.data["bhsaddons"], builder.BHSADDONS)
         self.assertEqual(len(self.data["parts"]), 54)
         self.assertEqual(sum(map(len, self.books.values())), 5853)
         self.assertEqual(sum(c.total() for c in self.counts), 112927)

@@ -28,11 +28,17 @@ python scripts/test_connections.py
 python scripts/offline_connections.py ../Parashot-Connections.html
 ```
 
-Omit `--download` for subsequent builds with the same cache. The builder reads the pinned TF
-2021 exports directly. Its dense row offsets, node IDs and integrity checks are specific to those
-revisions. The 54 ranges and links in `scripts/portions.json` are based on the [Parashot index](https://github.com/tonyjurg/Parashot/blob/9b3fa73130017caa5ba622fbfe4d427c7ea300d9/parashot.md), with Eikev at Deuteronomy 7:12–11:25.
-The Yitro boundary is adapted to Exodus 20:26 in BHSA. The build checks that each of the
-112,927 word slots belongs to exactly one of 5,853 verses across 54 readings.
+Run with `--download` once if your cache predates the BHSaddons integration. Later builds can reuse the cache without that flag.
+
+## Parasha boundaries
+
+The builder reads the 2021 Text-Fabric files from [Tony Jurg’s BHSaddons](https://github.com/tonyjurg/BHSaddons/tree/fec3c4cecd53e73fe1f5128f87f4500cca6b465f/tf/2021) ([DOI 10.5281/zenodo.14051603](https://doi.org/10.5281/zenodo.14051603)). It verifies both files against the pinned checksums before grouping verses.
+
+- `parashanum.tf` assigns each BHSA verse node to a reading numbered 1–54. The first and last verse of each group supply its displayed range. Book and verse references come from BHSA.
+- `parashaverse.tf` checks the one-based verse position wherever a value exists. The pinned revision supplies 1,533 positions in Genesis. For the other books, positions follow the order of the BHSA nodes within each group.
+- `scripts/portions.json` holds only display names and links to the weekly pages. Missing, changed or discontinuous boundary data stop the build.
+
+All five methods use the same grouping of 5,853 verses and 112,927 word slots. The builder reads the pinned TF exports directly with the Python standard library. To adopt a newer BHSaddons release, update `BHSADDONS` and `ADDON_HASHES` in the builder, refresh the source link in this file and in `docs/index.html`, then rebuild and check the tests. The generated matrix records the revision under `bhsaddons`.
 
 ## Inspect the data
 

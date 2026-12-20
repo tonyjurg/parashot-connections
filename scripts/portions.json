@@ -1,380 +1,218 @@
 [
   {
     "name": "Bereshit",
-    "path": "WeeklyParasha/01%20-%20Bereshit",
-    "book": 0,
-    "start": "1:1",
-    "end": "6:8"
+    "path": "WeeklyParasha/01%20-%20Bereshit"
   },
   {
     "name": "Noach",
-    "path": "WeeklyParasha/02%20-%20Noach",
-    "book": 0,
-    "start": "6:9",
-    "end": "11:32"
+    "path": "WeeklyParasha/02%20-%20Noach"
   },
   {
     "name": "Lech Lecha",
-    "path": "WeeklyParasha/03%20-%20Lech%20Lecha",
-    "book": 0,
-    "start": "12:1",
-    "end": "17:27"
+    "path": "WeeklyParasha/03%20-%20Lech%20Lecha"
   },
   {
     "name": "Vayera",
-    "path": "WeeklyParasha/04%20-%20Vayera",
-    "book": 0,
-    "start": "18:1",
-    "end": "22:24"
+    "path": "WeeklyParasha/04%20-%20Vayera"
   },
   {
     "name": "Chayei Sara",
-    "path": "WeeklyParasha/05%20-%20Chayei%20Sara",
-    "book": 0,
-    "start": "23:1",
-    "end": "25:18"
+    "path": "WeeklyParasha/05%20-%20Chayei%20Sara"
   },
   {
     "name": "Toldot",
-    "path": "WeeklyParasha/06%20-%20Toldot",
-    "book": 0,
-    "start": "25:19",
-    "end": "28:9"
+    "path": "WeeklyParasha/06%20-%20Toldot"
   },
   {
     "name": "Vayetzei",
-    "path": "WeeklyParasha/07%20-%20Vayetzei",
-    "book": 0,
-    "start": "28:10",
-    "end": "32:3"
+    "path": "WeeklyParasha/07%20-%20Vayetzei"
   },
   {
     "name": "Vayishlach",
-    "path": "WeeklyParasha/08%20-%20Vayishlach",
-    "book": 0,
-    "start": "32:4",
-    "end": "36:43"
+    "path": "WeeklyParasha/08%20-%20Vayishlach"
   },
   {
     "name": "Vayeshev",
-    "path": "WeeklyParasha/09%20-%20Vayeshev",
-    "book": 0,
-    "start": "37:1",
-    "end": "40:23"
+    "path": "WeeklyParasha/09%20-%20Vayeshev"
   },
   {
     "name": "Miketz",
-    "path": "WeeklyParasha/10%20-%20Miketz",
-    "book": 0,
-    "start": "41:1",
-    "end": "44:17"
+    "path": "WeeklyParasha/10%20-%20Miketz"
   },
   {
     "name": "Vayigash",
-    "path": "WeeklyParasha/11%20-%20Vayigash",
-    "book": 0,
-    "start": "44:18",
-    "end": "47:27"
+    "path": "WeeklyParasha/11%20-%20Vayigash"
   },
   {
     "name": "Vayechi",
-    "path": "WeeklyParasha/12%20-%20Vayechi",
-    "book": 0,
-    "start": "47:28",
-    "end": "50:26"
+    "path": "WeeklyParasha/12%20-%20Vayechi"
   },
   {
     "name": "Shemot",
-    "path": "WeeklyParasha/13%20-%20Shemot",
-    "book": 1,
-    "start": "1:1",
-    "end": "6:1"
+    "path": "WeeklyParasha/13%20-%20Shemot"
   },
   {
     "name": "Va'era",
-    "path": "WeeklyParasha/14%20-%20Va'era",
-    "book": 1,
-    "start": "6:2",
-    "end": "9:35"
+    "path": "WeeklyParasha/14%20-%20Va'era"
   },
   {
     "name": "Bo",
-    "path": "WeeklyParasha/15%20-%20Bo",
-    "book": 1,
-    "start": "10:1",
-    "end": "13:16"
+    "path": "WeeklyParasha/15%20-%20Bo"
   },
   {
     "name": "Beshalach",
-    "path": "WeeklyParasha/16%20-%20Beshalach",
-    "book": 1,
-    "start": "13:17",
-    "end": "17:16"
+    "path": "WeeklyParasha/16%20-%20Beshalach"
   },
   {
     "name": "Yitro",
-    "path": "WeeklyParasha/17%20-%20Yitro",
-    "book": 1,
-    "start": "18:1",
-    "end": "20:26"
+    "path": "WeeklyParasha/17%20-%20Yitro"
   },
   {
     "name": "Mishpatim",
-    "path": "WeeklyParasha/18%20-%20Mishpatim",
-    "book": 1,
-    "start": "21:1",
-    "end": "24:18"
+    "path": "WeeklyParasha/18%20-%20Mishpatim"
   },
   {
     "name": "Terumah",
-    "path": "WeeklyParasha/19%20-%20Terumah",
-    "book": 1,
-    "start": "25:1",
-    "end": "27:19"
+    "path": "WeeklyParasha/19%20-%20Terumah"
   },
   {
     "name": "Tetzaveh",
-    "path": "WeeklyParasha/20%20-%20Tetzaveh",
-    "book": 1,
-    "start": "27:20",
-    "end": "30:10"
+    "path": "WeeklyParasha/20%20-%20Tetzaveh"
   },
   {
     "name": "Ki Tisa",
-    "path": "WeeklyParasha/21%20-%20Ki%20Tisa",
-    "book": 1,
-    "start": "30:11",
-    "end": "34:35"
+    "path": "WeeklyParasha/21%20-%20Ki%20Tisa"
   },
   {
     "name": "Vayakhel",
-    "path": "WeeklyParasha/22%20-%20Vayakhel",
-    "book": 1,
-    "start": "35:1",
-    "end": "38:20"
+    "path": "WeeklyParasha/22%20-%20Vayakhel"
   },
   {
     "name": "Pekudei",
-    "path": "WeeklyParasha/23%20-%20Pekudei",
-    "book": 1,
-    "start": "38:21",
-    "end": "40:38"
+    "path": "WeeklyParasha/23%20-%20Pekudei"
   },
   {
     "name": "Vayikra",
-    "path": "WeeklyParasha/24%20-%20Vayikra",
-    "book": 2,
-    "start": "1:1",
-    "end": "5:26"
+    "path": "WeeklyParasha/24%20-%20Vayikra"
   },
   {
     "name": "Tzav",
-    "path": "WeeklyParasha/25%20-%20Tzav",
-    "book": 2,
-    "start": "6:1",
-    "end": "8:36"
+    "path": "WeeklyParasha/25%20-%20Tzav"
   },
   {
     "name": "Shemeni",
-    "path": "WeeklyParasha/26%20-%20Shemini",
-    "book": 2,
-    "start": "9:1",
-    "end": "11:47"
+    "path": "WeeklyParasha/26%20-%20Shemini"
   },
   {
     "name": "Tazria",
-    "path": "WeeklyParasha/27%20-%20Tazria",
-    "book": 2,
-    "start": "12:1",
-    "end": "13:59"
+    "path": "WeeklyParasha/27%20-%20Tazria"
   },
   {
     "name": "Metzora",
-    "path": "WeeklyParasha/28%20-%20Metzora",
-    "book": 2,
-    "start": "14:1",
-    "end": "15:33"
+    "path": "WeeklyParasha/28%20-%20Metzora"
   },
   {
     "name": "Acharei Mot",
-    "path": "WeeklyParasha/29%20-%20Achrei%20Mot",
-    "book": 2,
-    "start": "16:1",
-    "end": "18:30"
+    "path": "WeeklyParasha/29%20-%20Achrei%20Mot"
   },
   {
     "name": "Kedoshim",
-    "path": "WeeklyParasha/30%20-%20Kedoshim",
-    "book": 2,
-    "start": "19:1",
-    "end": "20:27"
+    "path": "WeeklyParasha/30%20-%20Kedoshim"
   },
   {
     "name": "Emor",
-    "path": "WeeklyParasha/31%20-%20Emor",
-    "book": 2,
-    "start": "21:1",
-    "end": "24:23"
+    "path": "WeeklyParasha/31%20-%20Emor"
   },
   {
     "name": "BeHar",
-    "path": "WeeklyParasha/32%20-%20BeHar",
-    "book": 2,
-    "start": "25:1",
-    "end": "26:2"
+    "path": "WeeklyParasha/32%20-%20BeHar"
   },
   {
     "name": "Bechukotai",
-    "path": "WeeklyParasha/33%20-%20Bechukotai",
-    "book": 2,
-    "start": "26:3",
-    "end": "27:34"
+    "path": "WeeklyParasha/33%20-%20Bechukotai"
   },
   {
     "name": "Bamidbar",
-    "path": "WeeklyParasha/34%20-%20Bamidbar",
-    "book": 3,
-    "start": "1:1",
-    "end": "4:20"
+    "path": "WeeklyParasha/34%20-%20Bamidbar"
   },
   {
     "name": "Nasso",
-    "path": "WeeklyParasha/35%20-%20Nasso",
-    "book": 3,
-    "start": "4:21",
-    "end": "7:89"
+    "path": "WeeklyParasha/35%20-%20Nasso"
   },
   {
     "name": "Beha’alotcha",
-    "path": "WeeklyParasha/36%20-%20BehaAlotcha",
-    "book": 3,
-    "start": "8:1",
-    "end": "12:16"
+    "path": "WeeklyParasha/36%20-%20BehaAlotcha"
   },
   {
     "name": "Sh'lach Lecha",
-    "path": "WeeklyParasha/37%20-%20Shlach%20Lecha",
-    "book": 3,
-    "start": "13:1",
-    "end": "15:41"
+    "path": "WeeklyParasha/37%20-%20Shlach%20Lecha"
   },
   {
     "name": "Korach",
-    "path": "WeeklyParasha/38%20-%20Korach",
-    "book": 3,
-    "start": "16:1",
-    "end": "18:32"
+    "path": "WeeklyParasha/38%20-%20Korach"
   },
   {
     "name": "Chukat",
-    "path": "WeeklyParasha/39%20-%20Chukat",
-    "book": 3,
-    "start": "19:1",
-    "end": "22:1"
+    "path": "WeeklyParasha/39%20-%20Chukat"
   },
   {
     "name": "Balak",
-    "path": "WeeklyParasha/40%20-%20Balak",
-    "book": 3,
-    "start": "22:2",
-    "end": "25:9"
+    "path": "WeeklyParasha/40%20-%20Balak"
   },
   {
     "name": "Pinchas",
-    "path": "WeeklyParasha/41%20-%20Pinchas",
-    "book": 3,
-    "start": "25:10",
-    "end": "30:1"
+    "path": "WeeklyParasha/41%20-%20Pinchas"
   },
   {
     "name": "Matot",
-    "path": "WeeklyParasha/42%20-%20Matot",
-    "book": 3,
-    "start": "30:2",
-    "end": "32:42"
+    "path": "WeeklyParasha/42%20-%20Matot"
   },
   {
     "name": "Masei",
-    "path": "WeeklyParasha/43%20-%20Masei",
-    "book": 3,
-    "start": "33:1",
-    "end": "36:13"
+    "path": "WeeklyParasha/43%20-%20Masei"
   },
   {
     "name": "Devarim",
-    "path": "WeeklyParasha/44%20-%20Devarim",
-    "book": 4,
-    "start": "1:1",
-    "end": "3:22"
+    "path": "WeeklyParasha/44%20-%20Devarim"
   },
   {
     "name": "Va'etchanan",
-    "path": "WeeklyParasha/45%20-%20Va'etchanan",
-    "book": 4,
-    "start": "3:23",
-    "end": "7:11"
+    "path": "WeeklyParasha/45%20-%20Va'etchanan"
   },
   {
     "name": "Eikev",
-    "path": "WeeklyParasha/46%20-%20Eikev",
-    "book": 4,
-    "start": "7:12",
-    "end": "11:25"
+    "path": "WeeklyParasha/46%20-%20Eikev"
   },
   {
     "name": "Re’eh",
-    "path": "WeeklyParasha/47%20-%20Re'eh",
-    "book": 4,
-    "start": "11:26",
-    "end": "16:17"
+    "path": "WeeklyParasha/47%20-%20Re'eh"
   },
   {
     "name": "Shoftim",
-    "path": "WeeklyParasha/48%20-%20Shoftim",
-    "book": 4,
-    "start": "16:18",
-    "end": "21:9"
+    "path": "WeeklyParasha/48%20-%20Shoftim"
   },
   {
     "name": "Ki Teitzei",
-    "path": "WeeklyParasha/49%20-%20Ki%20Teitzei",
-    "book": 4,
-    "start": "21:10",
-    "end": "25:19"
+    "path": "WeeklyParasha/49%20-%20Ki%20Teitzei"
   },
   {
     "name": "Ki Tavo",
-    "path": "WeeklyParasha/50%20-%20Ki%20Tavo",
-    "book": 4,
-    "start": "26:1",
-    "end": "29:8"
+    "path": "WeeklyParasha/50%20-%20Ki%20Tavo"
   },
   {
     "name": "Nitzavim",
-    "path": "WeeklyParasha/51%20-%20Nitzavim",
-    "book": 4,
-    "start": "29:9",
-    "end": "30:20"
+    "path": "WeeklyParasha/51%20-%20Nitzavim"
   },
   {
     "name": "Vayeilech",
-    "path": "WeeklyParasha/52%20-%20Vayeilech",
-    "book": 4,
-    "start": "31:1",
-    "end": "31:30"
+    "path": "WeeklyParasha/52%20-%20Vayeilech"
   },
   {
     "name": "Ha'azinu",
-    "path": "WeeklyParasha/53%20-%20Ha'azinu",
-    "book": 4,
-    "start": "32:1",
-    "end": "32:52"
+    "path": "WeeklyParasha/53%20-%20Ha'azinu"
   },
   {
     "name": "Vezot Haberakhah",
-    "path": "WeeklyParasha/54%20-%20Vezot%20Haberakhah",
-    "book": 4,
-    "start": "33:1",
-    "end": "34:12"
+    "path": "WeeklyParasha/54%20-%20Vezot%20Haberakhah"
   }
 ]

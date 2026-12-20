@@ -4,6 +4,7 @@ Usage: python scripts/build_connections.py --download /tmp/parashot-tf
 Omit --download to reuse the local TF files. Standard library only.
 """
 import argparse
+import hashlib
 import json
 import math
 from collections import Counter, defaultdict
@@ -15,6 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs"
 BHSA = "f69b43c53344ab42d3f62f1cb4088632da896d4d"
 PARALLELS = "d0b3b42ab79b35d1ef349bda9dc1e62b2a56486e"
+BHSADDONS = "fec3c4cecd53e73fe1f5128f87f4500cca6b465f"
+ADDON_HASHES = {
+    "parashanum": "dbfa155846d8eef9c2975591d4904671ea069a320091e9343edd6176e4dd2843",
+    "parashaverse": "81fe55fb00884e5f9f873f88bfc816359886ff79c4e1559e75a1efb04fc22ac1",
+}
+FIRST_VERSE = 1414389
+TORAH_VERSES = 5853
 WORDS = ("lex", "lex_utf8", "gloss", "g_word_utf8", "trailer_utf8")
 BOOKS = ["Gen", "Ex", "Lev", "Num", "Deut"]
 RARE = 10
@@ -23,11 +31,16 @@ LENGTHS = range(3, 7)
 
 def download(folder):
     folder.mkdir(exist_ok=True, parents=True)
-    for name in (*WORDS, "oslots", "verse", "chapter", "crossref"):
-        repo, ref = ("parallels", PARALLELS) if name == "crossref" else ("bhsa", BHSA)
-        url = f"https://raw.githubusercontent.com/ETCBC/{repo}/{ref}/tf/2021/{name}.tf"
-        with urlopen(url, timeout=90) as response:
-            (folder / f"{name}.tf").write_bytes(response.read())
+    sources = (
+        ("ETCBC/bhsa", BHSA, (*WORDS, "oslots", "verse", "chapter")),
+        ("ETCBC/parallels", PARALLELS, ("crossref",)),
+        ("tonyjurg/BHSaddons", BHSADDONS, ADDON_HASHES),
+    )
+    for repo, ref, features in sources:
+        for name in features:
+            url = f"https://raw.githubusercontent.com/{repo}/{ref}/tf/2021/{name}.tf"
+            with urlopen(url, timeout=90) as response:
+                (folder / f"{name}.tf").write_bytes(response.read())
 
 
 def rows(folder, name):
@@ -54,11 +67,13 @@ def edges(lines):
                 yield (node, end), int(score)
 
 
-def portions():
+def portion_labels():
     parts = json.loads((ROOT / "scripts" / "portions.json").read_text(encoding="utf-8"))
     if len(parts) != 54:
         raise ValueError("Expected 54 weekly portions")
     for number, part in enumerate(parts, 1):
+        if set(part) != {"name", "path"}:
+            raise ValueError("portions.json must contain only display names and page paths")
         if not part["path"].startswith(f"WeeklyParasha/{number:02d}%20-"):
             raise ValueError(f"Unexpected reading order at {number}")
     return parts
@@ -74,9 +89,37 @@ def objects(folder, name, first):
     raise ValueError(f"Missing {name} node {first}")
 
 
+def addon_values(folder, name):
+    """The pinned features start at the first BHSA verse and use one line per node."""
+    path = folder / f"{name}.tf"
+    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != ADDON_HASHES[name]:
+        raise ValueError(f"Missing or changed BHSaddons {path.name}. Refresh with --download.")
+    values = objects(folder, name, FIRST_VERSE)
+    return islice(values, TORAH_VERSES)
+
+
+def assignments(numbers, positions):
+    """Yield zero-based (portion, verse within portion) in BHSA verse-node order."""
+    previous = position = 0
+    for node, (number, ordinal) in enumerate(zip(numbers, positions, strict=True), FIRST_VERSE):
+        if not number.isdecimal() or not 1 <= int(number) <= 54:
+            raise ValueError(f"Invalid parashanum at BHSA verse node {node}")
+        current = int(number)
+        if current == previous + 1:
+            position = 0
+        elif current != previous:
+            raise ValueError(f"Discontinuous parashanum at BHSA verse node {node}")
+        # In this revision only Genesis has parashaverse. Never use it to split readings.
+        if ordinal and ordinal != str(position + 1):
+            raise ValueError(f"Inconsistent parashaverse at BHSA verse node {node}")
+        yield current - 1, position
+        previous = current
+        position += 1
+
+
 def corpus(folder, parts):
     # Node boundaries are specific to BHSA 2021, otype.tf and oslots.tf.
-    first, count, slots = 1414389, 5853, 112927
+    first, count, slots = FIRST_VERSE, TORAH_VERSES, 112927
     features = [list(islice(rows(folder, key), slots)) for key in WORDS]
     lexicon, ids, tokens = {}, {}, []
     for lex, hebrew, gloss, surface, tail in zip(*features, strict=True):
@@ -91,26 +134,30 @@ def corpus(folder, parts):
     limits = list(islice(rows(folder, "oslots"), 5))
     book_ends = [int(x.split("-")[-1]) for x in limits]
     spans = islice(rows(folder, "oslots"), first - 426591, first - 426591 + count)
-    chapters = objects(folder, "chapter", first)
-    verses = objects(folder, "verse", first)
+    chapters = islice(objects(folder, "chapter", first), count)
+    verses = islice(objects(folder, "verse", first), count)
+    membership = assignments(addon_values(folder, "parashanum"),
+                             addon_values(folder, "parashaverse"))
     readings = [[] for _ in parts]
     owners = {}
-    i = book = prev = 0
-    for node, (span, ch, v) in enumerate(zip(spans, chapters, verses), first):
+    book = prev = 0
+    aligned = zip(spans, chapters, verses, membership, strict=True)
+    for node, (span, ch, v, (i, offset)) in enumerate(aligned, first):
         lo, hi = map(int, span.split("-"))
         ref = f"{ch}:{v}"
         part = parts[i]
-        if (lo != prev + 1 or book != part["book"] or
-                (not readings[i] and ref != part["start"]) or hi > book_ends[book]):
-            raise ValueError(f"Gap or overlap at {BOOKS[book]} {ref}, {part['name']}")
-        owners[node] = (i, len(readings[i]))
+        if offset == 0:
+            part.update(book=book, start=ref)
+        if (lo != prev + 1 or hi < lo or hi > book_ends[book] or
+                part["book"] != book or offset != len(readings[i])):
+            raise ValueError(f"Invalid alignment at BHSA verse node {node}, {part['name']}")
+        part["end"] = ref
+        owners[node] = (i, offset)
         readings[i].append([ref, tokens[lo - 1:hi]])
-        if ref == part["end"]:
-            i += 1
         if hi == book_ends[book]:
             book += 1
         prev = hi
-    if (i, book, prev, len(owners)) != (54, 5, slots, count):
+    if not all(readings) or (book, prev, len(owners)) != (5, slots, count):
         raise ValueError("Torah coverage failed")
 
     links = defaultdict(list)
@@ -170,7 +217,7 @@ def write(path, data):
 
 
 def build(folder, out=OUT):
-    parts = portions()
+    parts = portion_labels()
     lexicon, readings, links = corpus(folder, parts)
     scores, idf = matrices(readings, lexicon, links)
     out.mkdir(exist_ok=True, parents=True)
@@ -178,7 +225,7 @@ def build(folder, out=OUT):
         write(out / f"{book}.json", {i: r for i, r in enumerate(readings) if parts[i]["book"] == b})
     write(out / "matrix.json", dict(parts=parts, books=BOOKS, scores=scores, rare=RARE,
                                     lexicon=lexicon, idf=idf, links=links,
-                                    bhsa=BHSA, parallels=PARALLELS))
+                                    bhsa=BHSA, parallels=PARALLELS, bhsaddons=BHSADDONS))
 
 
 if __name__ == "__main__":
