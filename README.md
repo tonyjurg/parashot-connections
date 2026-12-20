@@ -10,7 +10,7 @@ Explore all 1,431 pairs of weekly Torah portions in a 54 × 54 heatmap. Compare 
 Once the site is published, add a link like this to a weekly page in the original repository.
 
 ```markdown
-[Explore connections with Miketz](https://tonyjurg.github.io/Parashot-Connections/#a=10)
+[Explore connections with Miketz](https://tonyjurg.github.io/parashot-connections/#a=10)
 ```
 
 Change `10` to the reading number from 1 to 54. For a specific pair and method, use **Copy link** in the explorer. For example, `#a=17&b=45&m=seq&n=6` compares Yitro with Va’etchanan using six-lemma sequences.
