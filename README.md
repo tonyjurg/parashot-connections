@@ -4,6 +4,8 @@
 
 Explore all 1,431 pairs of weekly Torah portions in a 54 × 54 heatmap. Compare rare lemmas, sequences of three to six lemmas, Jaccard similarity, TF-IDF cosine similarity and ETCBC cross-references. Choose a match to read the Hebrew verses and export the selected matrix as CSV.
 
+Under **Verse display**, enable English lexical glosses or outline BHSA phrases, clauses and sentences in the matching verses. Each option can be selected independently. Discontinuous units appear as separate runs with the same BHSA node ID.
+
 
 ## Link a weekly page
 
@@ -28,7 +30,7 @@ python scripts/test_connections.py
 python scripts/offline_connections.py ../Parashot-Connections.html
 ```
 
-Run with `--download` once if your cache predates the BHSaddons integration. Later builds can reuse the cache without that flag.
+Run with `--download` once if your cache predates the BHSaddons integration or does not yet include `otype.tf` for the linguistic annotations. Later builds can reuse the cache without that flag.
 
 ## Parasha boundaries
 
@@ -43,7 +45,7 @@ All five methods use the same grouping of 5,853 verses and 112,927 word slots. T
 ## Inspect the data
 
 - `docs/matrix.json` contains the readings, normalized comparison matrices, raw count matrices, lexicon, IDF weights, cross-reference records and upstream commit hashes. Array indexes are zero-based. The URL uses one-based portion numbers. Self-comparisons are null in JSON and blank in CSV.
-- Each book JSON maps the global reading index to a list of `[chapter:verse, words]` records. A word is `[lexicon index, g_word_utf8, trailer_utf8]`. A lexicon record is `[lex, lex_utf8, gloss, Torah count]`. The unexpressed article has a word slot and no surface characters.
+- Each book JSON maps the global reading index to a list of `[chapter:verse, words]` records. A word is `[lexicon index, g_word_utf8, trailer_utf8, sentence node, clause node, phrase node]`. A lexicon record is `[lex, lex_utf8, gloss, Torah count]`. Structural node IDs come from BHSA `otype.tf` and `oslots.tf`. The unexpressed article has a word slot and no surface characters.
 - Keys in `links` use the smaller and larger reading indexes joined by a hyphen. Values contain `[left verse index, right verse index, original crossref score]`. Both verse indexes are local to the reading. The 4,368 links include each reciprocal pair once and exclude links within a reading.
 - The page explains all five metrics under **Methods & sources**. The square-root color scale is recalculated per method. Rankings use the original scores. Sequences are ordered by increasing product of the component Torah frequencies. This ordering helps surface uncommon sequences. It does not change the count.
 - Test coverage checks the metrics against the packaged data for every distinct pair, all four sequence lengths, cross-reference bounds and uniqueness, Torah totals and the opening verse.

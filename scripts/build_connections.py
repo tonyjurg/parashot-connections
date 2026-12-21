@@ -24,6 +24,7 @@ ADDON_HASHES = {
 FIRST_VERSE = 1414389
 TORAH_VERSES = 5853
 WORDS = ("lex", "lex_utf8", "gloss", "g_word_utf8", "trailer_utf8")
+STRUCTURES = ("sentence", "clause", "phrase")
 BOOKS = ["Gen", "Ex", "Lev", "Num", "Deut"]
 RARE = 10
 LENGTHS = range(3, 7)
@@ -32,7 +33,7 @@ LENGTHS = range(3, 7)
 def download(folder):
     folder.mkdir(exist_ok=True, parents=True)
     sources = (
-        ("ETCBC/bhsa", BHSA, (*WORDS, "oslots", "verse", "chapter")),
+        ("ETCBC/bhsa", BHSA, (*WORDS, "otype", "oslots", "verse", "chapter")),
         ("ETCBC/parallels", PARALLELS, ("crossref",)),
         ("tonyjurg/BHSaddons", BHSADDONS, ADDON_HASHES),
     )
@@ -117,17 +118,49 @@ def assignments(numbers, positions):
         position += 1
 
 
+def structures(folder, slots):
+    """Resolve each Torah slot to its BHSA sentence, clause and phrase node."""
+    ranges = {}
+    for line in rows(folder, "otype"):
+        span, kind = line.split("\t")
+        if kind in STRUCTURES:
+            ranges[kind] = tuple(map(int, span.split("-")))
+    last_node = max(ranges[kind][1] for kind in STRUCTURES)
+    membership = [[None] * len(STRUCTURES) for _ in range(slots)]
+    node = 0
+    for line in rows(folder, "oslots"):
+        *source, targets = line.split("\t")
+        node = int(source[0]) if source else node + 1
+        if node > last_node:
+            break
+        for index, kind in enumerate(STRUCTURES):
+            first, last = ranges[kind]
+            if not first <= node <= last:
+                continue
+            # A node can have several discontinuous slot ranges.
+            for group in targets.split(","):
+                limits = group.split("-")
+                start, end = int(limits[0]), int(limits[-1])
+                for slot in range(start, min(end, slots) + 1):
+                    if membership[slot - 1][index] is not None:
+                        raise ValueError(f"Overlapping {kind} membership at slot {slot}")
+                    membership[slot - 1][index] = node
+    if any(None in units for units in membership):
+        raise ValueError("Incomplete BHSA structural membership")
+    return membership
+
+
 def corpus(folder, parts):
     # Node boundaries are specific to BHSA 2021, otype.tf and oslots.tf.
     first, count, slots = FIRST_VERSE, TORAH_VERSES, 112927
     features = [list(islice(rows(folder, key), slots)) for key in WORDS]
     lexicon, ids, tokens = {}, {}, []
-    for lex, hebrew, gloss, surface, tail in zip(*features, strict=True):
+    for lex, hebrew, gloss, surface, tail, units in zip(*features, structures(folder, slots), strict=True):
         if not lex or "\t" in lex or "\t" in surface:
             raise ValueError("Unexpected word feature format")
         index = ids.setdefault(lex, len(ids))
         lexicon.setdefault(index, [lex, hebrew, gloss, 0])[3] += 1
-        tokens.append([index, surface, tail])
+        tokens.append([index, surface, tail, *units])
     if len(tokens) != slots or len(ids) != 3514:
         raise ValueError("Incomplete Torah lexicon")
 

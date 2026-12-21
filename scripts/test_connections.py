@@ -76,8 +76,22 @@ class TestConnections(unittest.TestCase):
         self.assertEqual(self.books[45][0][0], "7:12")
         self.assertEqual(self.books[45][-1][0], "11:25")
         self.assertEqual(self.books[53][-1][0], "34:12")
-        text = "".join(surface + tail for _, surface, tail in self.books[0][0][1])
+        text = "".join(surface + tail for _, surface, tail, *_ in self.books[0][0][1])
         self.assertEqual(text.strip(), "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃")
+
+    def test_structural_membership(self):
+        for reading in self.books.values():
+            for _, words in reading:
+                for _, _, _, sentence, clause, phrase in words:
+                    self.assertTrue(1172308 <= sentence <= 1236024)
+                    self.assertTrue(427559 <= clause <= 515689)
+                    self.assertTrue(651573 <= phrase <= 904775)
+        opening = self.books[0][0][1]
+        self.assertEqual(opening[0][3:], [1172308, 427559, 651573])
+        self.assertEqual(opening[-1][3:], [1172308, 427559, 651576])
+        # A discontinuous clause in Genesis 1:7 resumes after another clause.
+        words = dict(self.books[0])["1:7"]
+        self.assertEqual([words[i][4] for i in (6, 11, 17)], [427578, 427579, 427578])
 
     def test_matrices(self):
         for matrix in self.scores.values():

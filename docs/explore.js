@@ -256,29 +256,74 @@ function stepper(index,total,unit,change) {
   return row;
 }
 
+function renderVerse(text,words,start,n) {
+  const glosses = $('show-glosses').checked;
+  const levels = ['sentence','clause','phrase'].map((kind,index) => ({kind,index:index+3}))
+    .filter(({kind}) => $('show-'+kind+'s').checked);
+  text.replaceChildren();
+  text.dataset.hebrew = words.map(([,surface,tail]) => surface+tail).join('');
+
+  function renderRange(container,first,end,level) {
+    if (level < levels.length) {
+      const {kind,index} = levels[level];
+      for (let j=first; j<end;) {
+        const id = words[j][index];
+        let next = j+1;
+        while (next < end && words[next][index] === id) next++;
+        if (id !== undefined) {
+          const box = el('span',undefined,'structure-box '+kind+'-box');
+          box.title = kind[0].toUpperCase()+kind.slice(1)+' '+id;
+          box.dataset.unit = id;
+          renderRange(box,j,next,level+1);
+          container.append(box);
+        } else renderRange(container,j,next,level+1);
+        j = next;
+      }
+      return;
+    }
+    for (let j=first; j<end; j++) {
+      const [id,surface,tail] = words[j];
+      const highlighted = j >= start && j < start+n;
+      const entry = data.lexicon[id];
+      if (glosses && entry[2]) {
+        const token = el('span',undefined,'glossed-word');
+        const word = el(highlighted ? 'mark' : 'span',surface || '◌',surface ? '' : 'empty');
+        word.title = entry.slice(0,3).join(' · ');
+        const gloss = el('small',entry[2],'gloss');
+        gloss.lang = 'en';
+        gloss.dir = 'ltr';
+        token.append(word,gloss);
+        container.append(token);
+      } else if (highlighted) {
+        const word = el('mark',surface || '◌',surface ? '' : 'empty');
+        word.title = entry.slice(0,3).join(' · ');
+        container.append(word);
+      } else container.append(surface);
+      container.append(tail);
+    }
+  }
+  renderRange(text,0,words.length,0);
+}
+
 function passage(i,reading,hits,n) {
   const card = el('article');
   const p = data.parts[i];
   const link = el('a',name(i)+' ↗');
   link.href = 'https://tonyjurg.github.io/Parashot/'+p.path+'/';
+  let current = 0;
   function show(k) {
+    current = k;
     const [v,start] = hits[k];
     const [ref,words] = reading[v];
     const text = el('p',undefined,'hebrew');
     text.dir = 'rtl';
     text.lang = 'he';
-    words.forEach(([id,surface,tail],j) => {
-      if (j >= start && j < start+n) {
-        const word = el('mark',surface || '◌',surface ? '' : 'empty');
-        word.title = data.lexicon[id].slice(0,3).join(' · ');
-        text.append(word);
-      } else text.append(surface);
-      text.append(tail);
-    });
+    renderVerse(text,words,start,n);
     card.replaceChildren(link,el('h3',data.books[p.book]+' '+ref));
     if (n) card.append(stepper(k,hits.length,'Hit',show));
     card.append(text);
   }
+  card.addEventListener('annotationschange',() => show(current));
   show(0);
   return card;
 }
@@ -359,6 +404,11 @@ async function init() {
   $('length').onchange = () => { state.length = +$('length').value; render(); };
   $('swap').onclick = () => { [state.a,state.b] = [state.b,state.a]; render(); };
   $('more').onclick = () => { expanded = !expanded; ranking(); };
+  $('annotations').onchange = () => {
+    for (const card of document.querySelectorAll('#evidence article')) {
+      card.dispatchEvent(new Event('annotationschange'));
+    }
+  };
   $('export').disabled = false;
   $('export').onclick = download;
   const standalone = location.protocol === 'file:';
@@ -370,7 +420,7 @@ async function init() {
       + ' = ' + format(values[state.a][state.b]) + '\n'
       + ($('hit')?.selectedOptions[0]?.text || '') + '\n'
       + [...document.querySelectorAll('article')].map(card =>
-        card.querySelector('h3').textContent + ' ' + card.querySelector('.hebrew').textContent.replaceAll('◌','')
+        card.querySelector('h3').textContent + ' ' + card.querySelector('.hebrew').dataset.hebrew
       ).join('\n') + '\nBHSA 2021 · ETCBC · https://doi.org/10.17026/dans-z6y-skyh · CC BY-NC 4.0';
     const value = standalone ? result : location.href;
     try {
