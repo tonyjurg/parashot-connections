@@ -97,7 +97,7 @@ function render() {
   stops = colors.map((_,i) => min + (max-min) * (i / colors.length) ** 2);
   $('min').textContent = format(min);
   $('max').textContent = format(max);
-  $('legend').textContent = 'Rows × columns in Torah order · darker = higher · square-root scale · diagonal omitted';
+  $('legend').textContent = 'Rows × columns in Torah order · gaps between books · darker = higher · square-root scale · diagonal omitted';
   draw();
   ranking();
   evidence(++version);
@@ -129,57 +129,57 @@ function draw() {
   grid.width = grid.height = Math.round(size*dpr);
   const ctx = grid.getContext('2d');
   ctx.scale(dpr,dpr);
-  const pad = 24, cell = (size-pad-3)/54;
-  geometry = {pad, cell};
-  const pos = n => pad + n * cell;
-  const pixel = n => Math.round(pos(n)*dpr)/dpr;
+  const pad = 24, space = size-pad-3;
+  const gap = Math.min(6, space/54);
+  const cell = (space-gap*(data.books.length-1))/54;
+  const pixel = (n,book) => Math.round((pad+n*cell+book*gap)*dpr)/dpr;
+  const cells = data.parts.map((part,i) => ({
+    start:pixel(i,part.book), end:pixel(i+1,part.book)
+  }));
+  geometry = {cells};
   for (let i=0; i<54; i++) {
     for (let j=0; j<54; j++) {
       const score = values[i][j];
       ctx.fillStyle = i === j ? '#fff' : colors[stops.findLastIndex(v => v <= score)];
-      ctx.fillRect(pixel(j),pixel(i),pixel(j+1)-pixel(j),pixel(i+1)-pixel(i));
+      const x = cells[j], y = cells[i];
+      ctx.fillRect(x.start,y.start,x.end-x.start,y.end-y.start);
     }
   }
   ctx.textAlign = 'center';
   ctx.font = '600 ' + (size < 380 ? 10 : 12) + 'px system-ui';
-  ctx.fillStyle = '#385e57';
-  ctx.lineWidth = 1.4;
-  ctx.strokeStyle = '#fff';
+  const x = cells[state.b], y = cells[state.a];
+  const width = x.end-x.start, height = y.end-y.start;
+  ctx.strokeStyle = '#a64b13';
+  ctx.lineWidth = 1;
   for (const [index,book] of data.books.entries()) {
-    const start = data.parts.findIndex(p => p.book === index);
-    const end = data.parts.findLastIndex(p => p.book === index)+1;
-    const center = pos((start+end)/2);
+    const start = cells[data.parts.findIndex(p => p.book === index)].start;
+    const end = cells[data.parts.findLastIndex(p => p.book === index)].end;
+    const center = (start+end)/2;
+    ctx.fillStyle = '#385e57';
     ctx.fillText(book,center,15);
     ctx.save();
     ctx.translate(15,center);
     ctx.rotate(-Math.PI/2);
     ctx.fillText(book,0,0);
     ctx.restore();
-    if (start > 0) {
-      ctx.beginPath();
-      ctx.moveTo(pos(start),pad); ctx.lineTo(pos(start),pos(54));
-      ctx.moveTo(pad,pos(start)); ctx.lineTo(pos(54),pos(start));
-      ctx.stroke();
-    }
+    ctx.strokeRect(start,y.start,end-start,height);
+    ctx.strokeRect(x.start,start,width,end-start);
   }
-  const x = pos(state.b), y = pos(state.a);
-  ctx.strokeStyle = '#a64b13';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(pad,y,54*cell,cell);
-  ctx.strokeRect(x,pad,cell,54*cell);
   ctx.fillStyle = '#e98531';
-  ctx.fillRect(x,y,cell,cell);
+  ctx.fillRect(x.start,y.start,width,height);
   ctx.strokeStyle = 'white';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x-1,y-1,cell+2,cell+2);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x.start,y.start,width,height);
 }
 
 function coords(event) {
+  if (!geometry) return;
   const rect = grid.getBoundingClientRect();
-  const {pad,cell} = geometry;
+  const {cells} = geometry;
   const x = event.clientX-rect.left, y = event.clientY-rect.top;
-  const a = Math.floor((y-pad)/cell), b = Math.floor((x-pad)/cell);
-  if (Math.min(a,b)<0 || Math.max(a,b)>=54 || a===b) return;
+  const hit = p => cells.findIndex(cell => p >= cell.start && p < cell.end);
+  const a = hit(y), b = hit(x);
+  if (a<0 || b<0 || a===b) return;
   return {a,b,x,y};
 }
 
