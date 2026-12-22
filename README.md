@@ -9,7 +9,7 @@ Under **Verse display**, enable English lexical glosses or outline BHSA phrases,
 
 ## Link a weekly page
 
-Once the site is published, add a link like this to a weekly page in the original repository.
+To link to a weekly page you can do as in following example:
 
 ```markdown
 [Explore connections with Miketz](https://tonyjurg.github.io/parashot-connections/#a=10)
@@ -17,7 +17,7 @@ Once the site is published, add a link like this to a weekly page in the origina
 
 Change `10` to the reading number from 1 to 54. For a specific pair and method, use **Copy link** in the explorer. For example, `#a=17&b=45&m=seq&n=6` compares Yitro with Va’etchanan using six-lemma sequences.
 
-To preview locally, run `python -m http.server 8000 --directory docs` and open <http://localhost:8000/>. For use without a server, generate the offline HTML file below.
+To preview locally, run `python -m http.server 8000 --directory docs` and open <http://localhost:8000/>. For use without a server, generate the offline HTML file as shown below.
 
 ## Rebuild
 
@@ -34,7 +34,7 @@ Run with `--download` once if your cache predates the BHSaddons integration or d
 
 ## Parasha boundaries
 
-The builder reads the 2021 Text-Fabric files from [Tony Jurg’s BHSaddons](https://github.com/tonyjurg/BHSaddons/tree/fec3c4cecd53e73fe1f5128f87f4500cca6b465f/tf/2021) ([DOI 10.5281/zenodo.14051603](https://doi.org/10.5281/zenodo.14051603)). It verifies both files against the pinned checksums before grouping verses.
+The builder reads the 2021 Text-Fabric files from [my BHSaddons dataset](https://github.com/tonyjurg/BHSaddons/tree/fec3c4cecd53e73fe1f5128f87f4500cca6b465f/tf/2021); ([DOI 10.5281/zenodo.14051603](https://doi.org/10.5281/zenodo.14051603)). It verifies both files against the pinned checksums before grouping verses.
 
 - `parashanum.tf` assigns each BHSA verse node to a reading numbered 1–54. The first and last verse of each group supply its displayed range. Book and verse references come from BHSA.
 - `parashaverse.tf` checks the one-based verse position wherever a value exists. The pinned revision supplies 1,533 positions in Genesis. For the other books, positions follow the order of the BHSA nodes within each group.
@@ -44,7 +44,7 @@ All five methods use the same grouping of 5,853 verses and 112,927 word slots. T
 
 ## Inspect the data
 
-- `docs/matrix.json` contains the readings, normalized comparison matrices, raw count matrices, lexicon, IDF weights, cross-reference records and upstream commit hashes. Array indexes are zero-based. The URL uses one-based portion numbers. Self-comparisons are null in JSON and blank in CSV.
+- [`docs/matrix.json`](docs/matrix.json) contains the readings, normalized comparison matrices, raw count matrices, lexicon, IDF weights, cross-reference records and upstream commit hashes. Array indexes are zero-based. The URL uses one-based portion numbers. Self-comparisons are null in JSON and blank in CSV.
 - Each book JSON maps the global reading index to a list of `[chapter:verse, words]` records. A word is `[lexicon index, g_word_utf8, trailer_utf8, sentence node, clause node, phrase node]`. A lexicon record is `[lex, lex_utf8, gloss, Torah count]`. Structural node IDs come from BHSA `otype.tf` and `oslots.tf`. The unexpressed article has a word slot and no surface characters.
 - Keys in `links` use the smaller and larger reading indexes joined by a hyphen. Values contain `[left verse index, right verse index, original crossref score]`. Both verse indexes are local to the reading. The 4,368 links include each reciprocal pair once and exclude links within a reading.
 - The page explains all five metrics under **Methods & sources**. The square-root color scale is recalculated per method. Rankings use the original scores. Sequences are ordered by increasing product of the component Torah frequencies. This ordering helps surface uncommon sequences. It does not change the count.
@@ -59,4 +59,4 @@ Eep Talstra Centre for Bible and Computer, Vrije Universiteit Amsterdam,
 The explorer extracts Torah word and verse data, groups it by reading and computes similarity matrices.
 Retain attribution and the noncommercial conditions when redistributing these data.
 Verse links come from [ETCBC Parallels](https://github.com/ETCBC/parallels/tree/d0b3b42ab79b35d1ef349bda9dc1e62b2a56486e/tf/2021)
-by Dirk Roorda and Martijn Naaijer. See `docs/LICENSE-parallels.txt`.
+by Dirk Roorda and Martijn Naaijer. See [`docs/LICENSE-parallels.txt`](docs/LICENSE-parallels.txt).
