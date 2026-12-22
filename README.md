@@ -2,7 +2,7 @@
 
 # Parashot Connections
 
-Explore all 1,431 pairs of weekly Torah portions in a 54 × 54 heatmap. Compare rare lemmas, sequences of three to six lemmas, Jaccard similarity, TF-IDF cosine similarity and ETCBC cross-references. Choose a match to read the Hebrew verses and export the selected matrix as CSV.
+This tool allows you to explore all 1,431 pairs of weekly Torah portions in a 54 × 54 heatmap. Compare rare lemmas, sequences of three to six lemmas, Jaccard similarity, TF-IDF cosine similarity and ETCBC cross-references. Choose a match to read the Hebrew verses and export the selected matrix as CSV.
 
 Under **Verse display**, enable English lexical glosses or outline BHSA phrases, clauses and sentences in the matching verses. Each option can be selected independently. Discontinuous units appear as separate runs with the same BHSA node ID.
 
