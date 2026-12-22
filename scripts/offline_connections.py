@@ -13,12 +13,14 @@ def bundle(target):
     page = read("index.html")
     page = page.replace('<link rel="stylesheet" href="style.css">',
                         '<style>\n' + read("style.css") + '\n</style>')
-    page = page.replace('<script defer src="explore.js"></script>', '')
+    page = page.replace('<script defer src="explore.js?v=parashot"></script>', '')
     page = page.replace('<a href="LICENSE-parallels.txt">license</a>', 'MIT license below')
     page = page.replace('<a href="https://github.com/tonyjurg/Parashot-Connections/blob/main/scripts/build_connections.py">Rebuild the matrix</a>.',
                         '<details><summary>Parallels license</summary><pre style="white-space:pre-wrap">'
                         + html.escape(read("LICENSE-parallels.txt")) + '</pre></details>')
-    assets = {p.stem: json.loads(read(p.name)) for p in sorted(SOURCE.glob("*.json"))}
+    paths = [SOURCE / "matrix.json", *sorted((SOURCE / "parashot").glob("*.json"))]
+    assets = {p.relative_to(SOURCE).with_suffix("").as_posix(): json.loads(p.read_text(encoding="utf-8"))
+              for p in paths}
     raw = json.dumps(assets, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     script = read("explore.js")
     script = (script[:script.index("async function json(name)")] +

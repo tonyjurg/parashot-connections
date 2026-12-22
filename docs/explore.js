@@ -22,14 +22,14 @@ async function json(name) {
 }
 
 function loadReading(i) {
-  const book = data.books[data.parts[i].book];
-  if (!cache.has(book)) {
-    cache.set(book, json(book).catch(error => {
-      cache.delete(book);
+  if (!cache.has(i)) {
+    const name = 'parashot/' + String(i+1).padStart(2,'0');
+    cache.set(i, json(name).catch(error => {
+      cache.delete(i);
       throw error;
     }));
   }
-  return cache.get(book).then(readings => readings[i]);
+  return cache.get(i);
 }
 
 function metric(method = state.method) {

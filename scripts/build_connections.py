@@ -249,13 +249,19 @@ def write(path, data):
                     encoding="utf-8")
 
 
+def write_readings(out, readings):
+    folder = out / "parashot"
+    folder.mkdir(exist_ok=True, parents=True)
+    for number, reading in enumerate(readings, 1):
+        write(folder / f"{number:02d}.json", reading)
+
+
 def build(folder, out=OUT):
     parts = portion_labels()
     lexicon, readings, links = corpus(folder, parts)
     scores, idf = matrices(readings, lexicon, links)
     out.mkdir(exist_ok=True, parents=True)
-    for b, book in enumerate(BOOKS):
-        write(out / f"{book}.json", {i: r for i, r in enumerate(readings) if parts[i]["book"] == b})
+    write_readings(out, readings)
     write(out / "matrix.json", dict(parts=parts, books=BOOKS, scores=scores, rare=RARE,
                                     lexicon=lexicon, idf=idf, links=links,
                                     bhsa=BHSA, parallels=PARALLELS, bhsaddons=BHSADDONS))

@@ -51,14 +51,16 @@ class TestConnections(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = load("matrix")
-        cls.books = {int(i): verses for b in cls.data["books"] for i, verses in load(b).items()}
-        cls.counts = [Counter(w[0] for _, words in cls.books[i] for w in words) for i in range(54)]
+        cls.readings = {i: load(f"parashot/{i+1:02d}") for i in range(54)}
+        cls.counts = [Counter(w[0] for _, words in cls.readings[i] for w in words) for i in range(54)]
         cls.scores = cls.data["scores"]
 
     def test_coverage(self):
+        self.assertEqual({p.name for p in (OUT / "parashot").glob("*.json")},
+                         {f"{i:02d}.json" for i in range(1, 55)})
         self.assertEqual(self.data["bhsaddons"], builder.BHSADDONS)
         self.assertEqual(len(self.data["parts"]), 54)
-        self.assertEqual(sum(map(len, self.books.values())), 5853)
+        self.assertEqual(sum(map(len, self.readings.values())), 5853)
         self.assertEqual(sum(c.total() for c in self.counts), 112927)
         self.assertEqual(len(self.data["lexicon"]), 3514)
         counts = sum(self.counts, Counter())
@@ -66,31 +68,31 @@ class TestConnections(unittest.TestCase):
                          [entry[3] for entry in self.data["lexicon"]])
         refs = set()
         for i, part in enumerate(self.data["parts"]):
-            self.assertEqual(self.books[i][0][0], part["start"])
-            self.assertEqual(self.books[i][-1][0], part["end"])
-            for ref, words in self.books[i]:
+            self.assertEqual(self.readings[i][0][0], part["start"])
+            self.assertEqual(self.readings[i][-1][0], part["end"])
+            for ref, words in self.readings[i]:
                 refs.add((part["book"], ref))
                 self.assertTrue(words)
         self.assertEqual(len(refs), 5853)
-        self.assertEqual(self.books[16][-1][0], "20:26")
-        self.assertEqual(self.books[45][0][0], "7:12")
-        self.assertEqual(self.books[45][-1][0], "11:25")
-        self.assertEqual(self.books[53][-1][0], "34:12")
-        text = "".join(surface + tail for _, surface, tail, *_ in self.books[0][0][1])
+        self.assertEqual(self.readings[16][-1][0], "20:26")
+        self.assertEqual(self.readings[45][0][0], "7:12")
+        self.assertEqual(self.readings[45][-1][0], "11:25")
+        self.assertEqual(self.readings[53][-1][0], "34:12")
+        text = "".join(surface + tail for _, surface, tail, *_ in self.readings[0][0][1])
         self.assertEqual(text.strip(), "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃")
 
     def test_structural_membership(self):
-        for reading in self.books.values():
+        for reading in self.readings.values():
             for _, words in reading:
                 for _, _, _, sentence, clause, phrase in words:
                     self.assertTrue(1172308 <= sentence <= 1236024)
                     self.assertTrue(427559 <= clause <= 515689)
                     self.assertTrue(651573 <= phrase <= 904775)
-        opening = self.books[0][0][1]
+        opening = self.readings[0][0][1]
         self.assertEqual(opening[0][3:], [1172308, 427559, 651573])
         self.assertEqual(opening[-1][3:], [1172308, 427559, 651576])
         # A discontinuous clause in Genesis 1:7 resumes after another clause.
-        words = dict(self.books[0])["1:7"]
+        words = dict(self.readings[0])["1:7"]
         self.assertEqual([words[i][4] for i in (6, 11, 17)], [427578, 427579, 427578])
 
     def test_matrices(self):
@@ -122,7 +124,7 @@ class TestConnections(unittest.TestCase):
             sets = []
             for i in range(54):
                 grams = set()
-                for _, words in self.books[i]:
+                for _, words in self.readings[i]:
                     ids = [w[0] for w in words]
                     grams.update(zip(*(ids[k:] for k in range(n))))
                 sets.append(grams)
@@ -136,8 +138,8 @@ class TestConnections(unittest.TestCase):
             self.assertEqual(len(pairs), self.scores["crossref"][a][b])
             self.assertEqual(len({(v, w) for v, w, _ in pairs}), len(pairs))
             for v, w, score in pairs:
-                self.assertTrue(0 <= v < len(self.books[a]))
-                self.assertTrue(0 <= w < len(self.books[b]))
+                self.assertTrue(0 <= v < len(self.readings[a]))
+                self.assertTrue(0 <= w < len(self.readings[b]))
                 self.assertTrue(0 < score <= 100)
             total += len(pairs)
         self.assertEqual(total, 4368)
